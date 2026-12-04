@@ -2,6 +2,24 @@
 
 All notable changes to `synology-audit` are documented here.
 
+## [1.3.1] — 2026-12-04
+
+- **SA-26:22 (newer PHP fixes).** New finding `PHP-SA2622`: PHP 8.2 8.2.36-0172 (DSM 7.2
+  and newer), 8.3 8.3.37-0052, 8.4 8.4.28-0052. Closes a false OK: a PHP that passed the
+  SA-26:14 table (8.2.35-0171, 8.3.36-0051, 8.4.27-0051) is now `WARN`, with the Synology
+  mitigation in the message. Only checked for a PHP that already passes SA-26:14.
+- **SA-26:17 (Plex Media Server).** New finding `PLEX-SA2617` for the `PlexMediaServer`
+  package: 1.43.5.11079-720011079 on DSM 7.3/7.4, -700011079 on DSM 7.2.1/7.2.2.
+- **SA-26:23 (Secure SignIn Service).** New finding `SIGNIN-SA2623` for `SecureSignIn`
+  against 1.1.7-0455 on DSM 7.2 to 7.4.
+- All three give `WARN` when below the fix (Synology rates them Important or Moderate),
+  `INFO` on a DSM for which the advisory lists no fix, and nothing when the package is
+  not installed.
+- 498 regression checks (new: both sides of every fixed version, high and low version
+  fields, every DSM branch, lower-case package ID, JSON ids). Mutation-tested: 18
+  mutants, 18 killed. Existing PHP fixtures moved to the SA-26:22 versions.
+- The package IDs are not verified on a live device.
+
 ## [1.3.0] — 2026-12-04
 
 - **New: SA-26:21 / CVE-2026-120382** (CVSS 9.8, unauthenticated file read/write through the

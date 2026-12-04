@@ -158,12 +158,12 @@ expect_has 'SA-24:20 fixed build 7.2-64570-4'
 # --------------------------------------------------------------- PHP2Shell
 good_dsm php84_old; add_pkg PHP8.4 8.4.26-0050; add_pkg WebStation 4.0.0-0100; run
 expect_rc 2; expect_has 'CRIT\] PHP2SHELL: PHP8.4 8.4.26-0050 is below the SA-26:14 fix 8.4.27-0051'
-good_dsm php84_fixed; add_pkg PHP8.4 8.4.27-0051; add_pkg WebStation 4.0.0-0100; run
-expect_rc 0; expect_has 'OK \] PHP2SHELL: PHP8.4 8.4.27-0051 is at or above'
+good_dsm php84_fixed; add_pkg PHP8.4 8.4.28-0052; add_pkg WebStation 4.0.0-0100; run
+expect_rc 0; expect_has 'OK \] PHP2SHELL: PHP8.4 8.4.28-0052 is at or above'
 # strictly newer than the fix, in a high and a low field
-good_dsm php84_newer_patch; add_pkg PHP8.4 8.4.28-0001; add_pkg WebStation 4.0.0-0100; run
-expect_rc 0; expect_has 'OK \] PHP2SHELL: PHP8.4 8.4.28-0001'
-good_dsm php84_newer_build; add_pkg PHP8.4 8.4.27-0099; add_pkg WebStation 4.0.0-0100; run
+good_dsm php84_newer_patch; add_pkg PHP8.4 8.4.29-0001; add_pkg WebStation 4.0.0-0100; run
+expect_rc 0; expect_has 'OK \] PHP2SHELL: PHP8.4 8.4.29-0001'
+good_dsm php84_newer_build; add_pkg PHP8.4 8.4.28-0099; add_pkg WebStation 4.0.0-0100; run
 expect_rc 0
 good_dsm php84_newer_minor; add_pkg PHP8.4 8.5.1-0001; add_pkg WebStation 4.0.0-0100; run
 expect_rc 0
@@ -190,6 +190,91 @@ good_dsm php74_dsm71_old 7.1.1 42962 7; add_pkg PHP7.4 7.4.33-0121; add_pkg WebS
 expect_has 'CRIT\] PHP2SHELL: PHP7.4 7.4.33-0121 is below the SA-26:14 fix 7.4.33-0122'
 good_dsm php74_dsm62 6.2.4 25556 8; add_pkg PHP7.4 7.4.33-0010; run
 expect_has 'OK \] PHP2SHELL: PHP7.4 7.4.33-0010'
+
+# ------------------------------------------- SA-26:22 (newer PHP fixes)
+# at the SA-26:14 fix but below the SA-26:22 one: PHP2SHELL passes, PHP-SA2622 warns
+good_dsm p22_84_old; add_pkg PHP8.4 8.4.27-0051; add_pkg WebStation 4.0.0-0100; run
+expect_rc 1; expect_has 'OK \] PHP2SHELL: PHP8.4 8.4.27-0051'
+expect_has 'WARN\] PHP-SA2622: PHP8.4 8.4.27-0051 is below the SA-26:22 fix 8\.4\.28-0052 \(CVE-2026-129481'
+expect_has 'session\.upload_progress\.enabled to 0'
+good_dsm p22_84_edge; add_pkg PHP8.4 8.4.28-0051; run
+expect_rc 1; expect_has 'WARN\] PHP-SA2622: PHP8.4 8\.4\.28-0051'
+good_dsm p22_84_ok; add_pkg PHP8.4 8.4.28-0052; run
+expect_rc 0; expect_has 'OK \] PHP-SA2622: PHP8.4 8\.4\.28-0052 is at or above the SA-26:22 fix 8\.4\.28-0052'
+good_dsm p22_83_old; add_pkg PHP8.3 8.3.36-0051; run
+expect_rc 1; expect_has 'WARN\] PHP-SA2622: PHP8.3 8\.3\.36-0051 is below the SA-26:22 fix 8\.3\.37-0052 \(CVE-2026-129481'
+good_dsm p22_83_edge; add_pkg PHP8.3 8.3.37-0051; run
+expect_rc 1
+good_dsm p22_83_ok; add_pkg PHP8.3 8.3.37-0052; run
+expect_rc 0
+good_dsm p22_82_old; add_pkg PHP8.2 8.2.35-0171; run
+expect_rc 1; expect_has 'WARN\] PHP-SA2622: PHP8.2 8\.2\.35-0171 is below the SA-26:22 fix 8\.2\.36-0172 \(CVE-2026-126714'
+expect_not 'CVE-2026-129481'
+good_dsm p22_82_edge; add_pkg PHP8.2 8.2.36-0171; run
+expect_rc 1
+good_dsm p22_82_ok; add_pkg PHP8.2 8.2.36-0172; run
+expect_rc 0
+# DSM 7.1 has no PHP 8.2 fix in SA-26:22; PHP 7.4 / 8.1 are not in it at all; a PHP
+# already below the SA-26:14 fix gets only the CRIT line
+good_dsm p22_82_dsm71 7.1.1 42962 10; add_pkg PHP8.2 8.2.35-0171; run
+expect_not 'PHP-SA2622'
+good_dsm p22_74; add_pkg PHP7.4 7.4.33-0131; run
+expect_not 'PHP-SA2622'
+good_dsm p22_81; add_pkg PHP8.1 8.1.34-0120; run
+expect_not 'PHP-SA2622'
+good_dsm p22_below14; add_pkg PHP8.4 8.4.26-0050; add_pkg WebStation 4.0.0-0100; run
+expect_has 'CRIT\] PHP2SHELL'; expect_not 'PHP-SA2622'
+good_dsm p22_json; add_pkg PHP8.4 8.4.27-0051; run --json
+expect_has '"PHP-SA2622"'
+
+# ---------------------------------------------- SA-26:17 (Plex Media Server)
+good_dsm plex74_ok; add_pkg PlexMediaServer 1.43.5.11079-720011079; run
+expect_rc 0; expect_has 'OK \] PLEX-SA2617: .*at or above the SA-26:17 fix 1\.43\.5\.11079-720011079'
+good_dsm plex74_last_field; add_pkg PlexMediaServer 1.43.5.11079-720011078; run
+expect_rc 1; expect_has 'WARN\] PLEX-SA2617: .*below the SA-26:17 fix 1\.43\.5\.11079-720011079 \(Plex2Shell, CVE-2026-96656'
+good_dsm plex74_build; add_pkg PlexMediaServer 1.43.5.11078-720011078; run
+expect_rc 1
+good_dsm plex74_minor; add_pkg PlexMediaServer 1.43.4.99999-729999999; run
+expect_rc 1
+good_dsm plex74_newer; add_pkg PlexMediaServer 1.44.0.1-720000001; run
+expect_rc 0
+good_dsm plex73_old 7.3.2 86009 6; add_pkg PlexMediaServer 1.43.3.10861-720010861; run
+expect_rc 1; expect_has '1\.43\.5\.11079-720011079'
+good_dsm plex722_ok 7.2.2 72806 11; add_pkg PlexMediaServer 1.43.5.11079-700011079; run
+expect_rc 0; expect_has 'OK \] PLEX-SA2617: .*1\.43\.5\.11079-700011079'
+good_dsm plex721_old 7.2.1 69057 14; add_pkg PlexMediaServer 1.43.5.11079-700011078; run
+expect_rc 1; expect_has 'below the SA-26:17 fix 1\.43\.5\.11079-700011079'
+good_dsm plex_lowercase; add_pkg plexmediaserver 1.40.0.1-720000001; run
+expect_has 'WARN\] PLEX-SA2617'
+good_dsm plex71 7.1.1 42962 10; add_pkg PlexMediaServer 1.40.0.1-700000001; run
+expect_has 'INFO\] PLEX-SA2617: .*DSM 7\.2\.1 and newer only'
+good_dsm plex_absent; run
+expect_not 'PLEX-SA2617'
+good_dsm plex_json; add_pkg PlexMediaServer 1.40.0.1-720000001; run --json
+expect_has '"PLEX-SA2617"'
+
+# ------------------------------------- SA-26:23 (Secure SignIn Service)
+good_dsm signin_ok; add_pkg SecureSignIn 1.1.7-0455; run
+expect_rc 0; expect_has 'OK \] SIGNIN-SA2623: .*at or above the SA-26:23 fix 1\.1\.7-0455'
+good_dsm signin_build; add_pkg SecureSignIn 1.1.7-0454; run
+expect_rc 1; expect_has 'WARN\] SIGNIN-SA2623: .*below the SA-26:23 fix 1\.1\.7-0455 \(CVE-2026-13637'
+good_dsm signin_patch; add_pkg SecureSignIn 1.1.6-0391; run
+expect_rc 1
+good_dsm signin_newer_patch; add_pkg SecureSignIn 1.1.8-0001; run
+expect_rc 0
+good_dsm signin_newer_minor; add_pkg SecureSignIn 1.2.0-0001; run
+expect_rc 0
+good_dsm signin72_old 7.2.2 72806 11; add_pkg SecureSignIn 1.1.5-0362; run
+expect_rc 1
+good_dsm signin73_old 7.3.2 86009 6; add_pkg SecureSignIn 1.1.5-0362; run
+expect_rc 1
+good_dsm signin71 7.1.1 42962 10; add_pkg SecureSignIn 1.1.2-0282; run
+expect_has 'INFO\] SIGNIN-SA2623: .*DSM 7\.2 and newer only'
+good_dsm signin_absent; run
+expect_not 'SIGNIN-SA2623'
+good_dsm signin_json; add_pkg SecureSignIn 1.1.6-0391; run --json
+expect_has '"SIGNIN-SA2623"'
+
 good_dsm python2_pkg; add_pkg Python2 2.7.18-1004; run
 expect_has 'WARN\] EOL-PKG: Python2'
 expect_has 'no installed package depends on it; remove it'

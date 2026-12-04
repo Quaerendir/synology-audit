@@ -4,12 +4,12 @@
   +-----------------------------------------------------------+
 
    Synology advisories | exposure checks | web-shell and ransomware sweep
-   audit script 1.3.0  by Quaerendir
+   audit script 1.3.1  by Quaerendir
 
      [ NAS / router ] <-- ports, UPnP, admin, packages --> [ advisories ]
      changes nothing, contacts no one
 
-synology-audit 1.3.0  (advisory data: 2026-12-04)
+synology-audit 1.3.1  (advisory data: 2026-12-04)
 Device : DS1522+
 System : DSM 7.3.2-86009-6
 Verdict: INDICATORS

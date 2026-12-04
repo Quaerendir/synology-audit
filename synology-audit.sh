@@ -8,7 +8,7 @@
 #
 # Exit codes: 0 OK, 1 REVIEW, 2 VULNERABLE, 3 INDICATORS, 4 UNKNOWN.
 
-VERSION="1.3.0"
+VERSION="1.3.1"
 ADVISORY_SNAPSHOT="2026-12-04"
 
 # Pin PATH (same value DSM uses for cron) so a poisoned PATH cannot swap the
@@ -333,6 +333,35 @@ php_fixed() {
   esac
 }
 
+# php_fixed22 ID FAMILY: prints the SA-26:22 fixed version, or nothing when that
+# advisory lists no fix for the package (PHP 7.x, 8.0, 8.1 and PHP 8.2 on DSM
+# before 7.2 are not in it)
+php_fixed22() {
+  case "$1" in
+    PHP8.2) [ "$2" = 72 ] && echo 8.2.36-0172 ;;
+    PHP8.3) echo 8.3.37-0052 ;;
+    PHP8.4) echo 8.4.28-0052 ;;
+  esac
+  return 0
+}
+
+# plex_fixed: the SA-26:17 fixed Plex Media Server for this DSM, or nothing
+plex_fixed() {
+  case "$PV" in
+    7.4*|7.3*) echo 1.43.5.11079-720011079 ;;
+    7.2.1*|7.2.2*) echo 1.43.5.11079-700011079 ;;
+  esac
+  return 0
+}
+
+# signin_fixed: the SA-26:23 fixed Secure SignIn Service for this DSM, or nothing
+signin_fixed() {
+  case "$PV" in
+    7.4*|7.3*|7.2*) echo 1.1.7-0455 ;;
+  esac
+  return 0
+}
+
 check_packages() {
   if [ -s "$PKGLIST" ]; then
     npk=$(awk 'END { print NR }' "$PKGLIST")
@@ -368,6 +397,18 @@ check_packages() {
       *)
         if ver_ge "$ver" "$fixed"; then
           add OK PHP2SHELL "$pid $ver is at or above the SA-26:14 fix $fixed"
+          fixed22=$(php_fixed22 "$pid" "$fam")
+          if [ -n "$fixed22" ]; then
+            if ver_ge "$ver" "$fixed22"; then
+              add OK PHP-SA2622 "$pid $ver is at or above the SA-26:22 fix $fixed22"
+            else
+              case "$pid" in
+                PHP8.3|PHP8.4) cves22="CVE-2026-129481, a use-after-free, and CVE-2026-126714 (phpAfterShell, session files)" ;;
+                *) cves22="CVE-2026-126714 (phpAfterShell, session files)" ;;
+              esac
+              add WARN PHP-SA2622 "$pid $ver is below the SA-26:22 fix $fixed22 ($cves22); update it in Package Center, and set session.upload_progress.enabled to 0 until then"
+            fi
+          fi
         elif [ -n "$deps" ]; then
           add CRIT PHP2SHELL "$pid $ver is below the SA-26:14 fix $fixed (CVE-2026-109618/109619, CVSS 9.8, remote code execution) and PHP-based packages are installed ($deps); update it in Package Center"
         else
@@ -390,6 +431,30 @@ check_packages() {
 
   if [ "$found_php" -eq 0 ]; then
     add OK PHP2SHELL "no PHP runtime, Calendar or Mail Station package installed: SA-26:14 (PHP2Shell) does not apply"
+  fi
+
+  if pkg_present PlexMediaServer; then
+    ver=$(pkg_version PlexMediaServer)
+    fixed=$(plex_fixed)
+    if [ -z "$fixed" ]; then
+      add INFO PLEX-SA2617 "Plex Media Server $ver: SA-26:17 (Plex2Shell) lists fixes for DSM 7.2.1 and newer only; update Plex if Package Center offers it"
+    elif ver_ge "$ver" "$fixed"; then
+      add OK PLEX-SA2617 "Plex Media Server $ver is at or above the SA-26:17 fix $fixed"
+    else
+      add WARN PLEX-SA2617 "Plex Media Server $ver is below the SA-26:17 fix $fixed (Plex2Shell, CVE-2026-96656 and three more; an admin can write files that run on load); update it in Package Center"
+    fi
+  fi
+
+  if pkg_present SecureSignIn; then
+    ver=$(pkg_version SecureSignIn)
+    fixed=$(signin_fixed)
+    if [ -z "$fixed" ]; then
+      add INFO SIGNIN-SA2623 "Secure SignIn Service $ver: SA-26:23 lists fixes for DSM 7.2 and newer only; update the package if Package Center offers it"
+    elif ver_ge "$ver" "$fixed"; then
+      add OK SIGNIN-SA2623 "Secure SignIn Service $ver is at or above the SA-26:23 fix $fixed"
+    else
+      add WARN SIGNIN-SA2623 "Secure SignIn Service $ver is below the SA-26:23 fix $fixed (CVE-2026-13637 and two more; authenticated users can write files); update it in Package Center"
+    fi
   fi
 
   if pkg_present Python2; then
