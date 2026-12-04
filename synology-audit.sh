@@ -8,7 +8,7 @@
 #
 # Exit codes: 0 OK, 1 REVIEW, 2 VULNERABLE, 3 INDICATORS, 4 UNKNOWN.
 
-VERSION="1.3.1"
+VERSION="1.3.2"
 ADVISORY_SNAPSHOT="2026-12-04"
 
 # Pin PATH (same value DSM uses for cron) so a poisoned PATH cannot swap the
@@ -266,6 +266,14 @@ check_version() {
           add OK VERSION-SA2621 "$SYSTEM_STR is at or above the SA-26:21 fixed build $FIXED21 (CVE-2026-120382)"
         else
           add CRIT VERSION-SA2621 "$SYSTEM_STR is below the SA-26:21 fixed build $FIXED21: CVE-2026-120382 (CVSS 9.8, unauthenticated file read/write in the DSM OAuth API); update DSM now, or deactivate the OAuth Service package until you can. That build also carries the DSM fixes of $ALSO21"
+          # the OAuth Service package is Synology's mitigation target: say what state it is in
+          if ! pkg_present OAuthService; then
+            add INFO OAUTH-SA2621 "OAuth Service is not installed; Synology names that package as the mitigation target for CVE-2026-120382, but update DSM anyway"
+          elif [ -e "$R/var/packages/OAuthService/enabled" ]; then
+            add WARN OAUTH-SA2621 "OAuth Service $(pkg_version OAuthService) is installed and running: CVE-2026-120382 is in its API. Deactivate it in Package Center (Synology's mitigation) until DSM is updated"
+          else
+            add INFO OAUTH-SA2621 "OAuth Service $(pkg_version OAuthService) is installed but not running (Synology's mitigation for CVE-2026-120382 is in place); still update DSM"
+          fi
         fi
       fi ;;
     SRM)

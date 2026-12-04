@@ -4,13 +4,13 @@
 ![Platform](https://img.shields.io/badge/Synology-DSM%207%20%7C%20DSM%206.2%20%7C%20SRM-blue?style=flat-square)
 ![Mode](https://img.shields.io/badge/mode-read--only-success?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
-![Version](https://img.shields.io/badge/version-1.3.1-informational?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.3.2-informational?style=flat-square)
 [![CI](https://github.com/Quaerendir/synology-audit/actions/workflows/shellcheck.yml/badge.svg)](https://github.com/Quaerendir/synology-audit/actions/workflows/shellcheck.yml)
 
 Read-only security audit for **Synology DSM and SRM** devices. One POSIX `sh` script that runs on the NAS or router itself (or over SSH), checks the installed system against the current Synology advisories, and looks for signs of compromise and risky exposure. It changes nothing and contacts no one.
 
 ```
-synology-audit 1.3.1  (advisory data: 2026-12-04)
+synology-audit 1.3.2  (advisory data: 2026-12-04)
 Device : DS1522+
 System : DSM 7.2.2-72806-4
 Verdict: VULNERABLE
@@ -36,7 +36,7 @@ Data snapshot **2026-12-04**, taken from the Synology advisory pages. Refresh th
 |---|---|---|
 | **SA-26:13** (2026-09-18, Critical) | CVE-2026-13639 and CVE-2026-13684 (CVSS 9.8, unauthenticated file read/write), plus six lower-rated flaws | DSM build against the fixed build per branch: **7.4-90075**, **7.3.2-86009-4**, **7.2.2-72806-9**, **7.2.1-69057-12** |
 | **SA-24:20** (2024-11-05, Critical) | CVE-2024-10441 (CVSS 9.8, unauthenticated RCE) and two more; the flaw Synology links to the ransomware campaign | Fixed builds 7.2.2-72806-1, 7.2.1-69057-6, 7.2-64570-4, 7.1.1-42962-7, 6.2.4-25556-8. Only reported on end-of-life branches, where SA-26:13 has no fix |
-| **SA-26:21** (2026-11-19, Critical) | CVE-2026-120382 (CVSS 9.8, unauthenticated file read/write through the DSM OAuth API). Mitigation until patched: deactivate the OAuth Service package | DSM build against the fixed build per branch: **7.4.1-90080-2**, **7.3.2-86009-6**, **7.2.2-72806-11**, **7.2.1-69057-14**, **7.1.1-42962-10**. These builds are newer than SA-26:13's, so a DSM that passed SA-26:13 can still fail here. They also contain the DSM fixes of SA-26:18, SA-26:19 (CVE-2026-76954, CVSS 9.8) and SA-26:20 (NGINX2Root, CVE-2026-123007). SRM 1.3 and 1.2 are listed as not affected |
+| **SA-26:21** (2026-11-19, Critical) | CVE-2026-120382 (CVSS 9.8, unauthenticated file read/write through the DSM OAuth API). Mitigation until patched: deactivate the OAuth Service package; on a vulnerable DSM the `OAUTH-SA2621` finding says whether that package is installed and running (`WARN`), installed but stopped, or absent (`INFO`) | DSM build against the fixed build per branch: **7.4.1-90080-2**, **7.3.2-86009-6**, **7.2.2-72806-11**, **7.2.1-69057-14**, **7.1.1-42962-10**. These builds are newer than SA-26:13's, so a DSM that passed SA-26:13 can still fail here. They also contain the DSM fixes of SA-26:18, SA-26:19 (CVE-2026-76954, CVSS 9.8) and SA-26:20 (NGINX2Root, CVE-2026-123007). SRM 1.3 and 1.2 are listed as not affected |
 | **SA-26:14** (2026-10-22, Critical) | PHP2Shell, CVE-2026-109618/109619 | PHP 7.3 (no fix), 7.4, 8.0, 8.1, 8.2, 8.3, 8.4, Calendar, Mail Station against the per-DSM fixed versions |
 | SA-26:17 (2026-11-08, Important) | Plex2Shell, CVE-2026-96656 and three more in Plex Media Server | Package `PlexMediaServer` against **1.43.5.11079-720011079** (DSM 7.3, 7.4) or **1.43.5.11079-700011079** (DSM 7.2.1, 7.2.2). Older is a `WARN`. On DSM 7.1 and older Synology lists no fix: `INFO` |
 | SA-26:22 (2026-11-24, Important) | Newer PHP fixes: CVE-2026-129481 (PHP 8.3, 8.4) and CVE-2026-126714 "phpAfterShell" (PHP 8.2 to 8.4) | PHP 8.2 **8.2.36-0172** (DSM 7.2 and newer), PHP 8.3 **8.3.37-0052**, PHP 8.4 **8.4.28-0052**. Checked on top of SA-26:14 and only for a PHP that already passes it. Below the fix is a `WARN`; the message gives the Synology mitigation (`session.upload_progress.enabled` = 0). PHP 7.x, 8.0, 8.1 are not in this advisory. Mail Station, Hyper Backup and Glacier Backup are listed as not affected |
@@ -91,7 +91,7 @@ Add options after the script name (`sudo sh /tmp/synology-audit.sh --json`). If 
 
 | Area | Finding IDs | What |
 |---|---|---|
-| Version | `VERSION`, `VERSION-SA2621`, `VERSION-SA2420` | Build against the fixed builds above. A branch with no listed fix (7.2.0, 7.1, 7.0, 6.2) is reported **VULNERABLE**: SA-26:13 says the flaws affect builds before the fixed ones and no fixed build exists there |
+| Version | `VERSION`, `VERSION-SA2621`, `OAUTH-SA2621`, `VERSION-SA2420` | Build against the fixed builds above. A branch with no listed fix (7.2.0, 7.1, 7.0, 6.2) is reported **VULNERABLE**: SA-26:13 says the flaws affect builds before the fixed ones and no fixed build exists there |
 | PHP2Shell | `PHP2SHELL`, `PHP-SA2622` | PHP runtime, Calendar and Mail Station against SA-26:14. A vulnerable PHP runtime is `CRIT` only when a PHP-based package is installed (Web Station, WordPress, phpMyAdmin, MediaWiki, Joomla, KodExplorer, vtigerCRM, IDrive, Calendar, Mail Station), otherwise `WARN` |
 | SSH | `SSH`, `SSH-ROOT`, `SSH-KEYS` | Whether sshd runs and on which port (`ssh_port` in `synoinfo.conf`), root login, password login, every `authorized_keys` with its fingerprints |
 | SMB / NFS / FTP / Telnet | `SMB1`, `NFS`, `FTP`, `TELNET`, `LISTENING` | SMB1 allowed, NFS/rpcbind, plain-text services, every non-loopback listening port |
@@ -111,7 +111,7 @@ Add options after the script name (`sudo sh /tmp/synology-audit.sh --json`). If 
 ## Tests
 
 ```sh
-bash tests/run_tests.sh      # 498 checks, each against a fake DSM/SRM tree
+bash tests/run_tests.sh      # 507 checks, each against a fake DSM/SRM tree
 bash tests/make_examples.sh  # regenerate examples/ from the fixtures
 ```
 

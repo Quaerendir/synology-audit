@@ -145,6 +145,25 @@ good_dsm sa2621_720 7.2 64570 4; run
 expect_not 'VERSION-SA2621'
 good_dsm sa2621_62 6.2.4 25556 8; run
 expect_not 'VERSION-SA2621'
+# OAuth Service package (Synology's SA-26:21 mitigation target), only on a vulnerable DSM
+oauth_on() { add_pkg OAuthService 1.3.0-0220; : > "$D/var/packages/OAuthService/enabled"; }
+good_dsm oauth_running 7.4.1 90080 1; oauth_on; run
+expect_has 'WARN\] OAUTH-SA2621: OAuth Service 1\.3\.0-0220 is installed and running'
+expect_has 'Deactivate it in Package Center'
+good_dsm oauth_running_722 7.2.2 72806 10; oauth_on; run
+expect_has 'WARN\] OAUTH-SA2621: .*installed and running'
+good_dsm oauth_stopped 7.4.1 90080 1; add_pkg OAuthService 1.3.0-0220; run
+expect_has 'INFO\] OAUTH-SA2621: OAuth Service 1\.3\.0-0220 is installed but not running'
+expect_not 'WARN\] OAUTH-SA2621'
+good_dsm oauth_absent 7.4.1 90080 1; run
+expect_has 'INFO\] OAUTH-SA2621: OAuth Service is not installed'
+# on a fixed DSM, or a branch with no SA-26:21 fix, the package is not reported on
+good_dsm oauth_patched 7.4.1 90080 2; oauth_on; run
+expect_not 'OAUTH-SA2621'
+good_dsm oauth_branch_no_fix 7.2 64570 4; oauth_on; run
+expect_not 'OAUTH-SA2621'
+good_dsm oauth_json 7.4.1 90080 1; oauth_on; run --json
+expect_has '"OAUTH-SA2621"'
 # JSON carries the new finding id
 good_dsm sa2621_json 7.4.1 90080 1; run --json
 expect_has '"VERSION-SA2621"'

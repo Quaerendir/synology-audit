@@ -2,6 +2,18 @@
 
 All notable changes to `synology-audit` are documented here.
 
+## [1.3.2] — 2026-12-04
+
+- **OAuth Service state (`OAUTH-SA2621`).** On a DSM below the SA-26:21 fixed build the
+  report now says what state the `OAuthService` package, Synology's mitigation target for
+  CVE-2026-120382, is in: installed and running (`WARN`, with the instruction to deactivate
+  it in Package Center), installed but stopped (`INFO`, mitigation in place) or not
+  installed (`INFO`). Nothing is reported on a fixed DSM or on a branch with no SA-26:21 fix.
+  Running is read from the `enabled` marker in `/var/packages/OAuthService`; the package ID
+  and the marker were confirmed on a real DS1522+ (DSM 7.4.1-90080-2).
+- 507 regression checks (new: running, stopped, absent, two branches, fixed DSM, a branch
+  with no fix, JSON id).
+
 ## [1.3.1] — 2026-12-04
 
 - **SA-26:22 (newer PHP fixes).** New finding `PHP-SA2622`: PHP 8.2 8.2.36-0172 (DSM 7.2
