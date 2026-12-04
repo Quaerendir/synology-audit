@@ -29,11 +29,11 @@ audit() { # audit NAME [args]; output goes to stdout
   SYNOLOGY_AUDIT_TEST_ROOT="$D" SYNOLOGY_AUDIT_TEST_PATH="$MOCK_BIN" sh "$SCRIPT" "$@" || true
 }
 
-base clean 7.4.1 90080 1
+base clean 7.4.1 90080 2
 pkg FileStation 1.4.4-2221; pkg HyperBackup 4.2.2-4262
 audit clean > "$OUTDIR/dsm-ok.txt"
 
-base review 7.4.1 90080 1
+base review 7.4.1 90080 2
 pkg FileStation 1.4.4-2221; pkg Python2 2.7.18-1004; pkg QuickConnect 1.0.10-0187
 printf '[global]\n\tmin protocol=NT1\n' > "$D/etc/samba/smb.conf"
 printf 'USER PID COMMAND\nroot 9912 sshd: /usr/bin/sshd -D [listener]\n' > "$D/_ps"
@@ -45,7 +45,7 @@ pkg PHP8.2 8.2.34-0100; pkg WebStation 4.0.0-0100; pkg WordPress 6.8.0-0001
 audit vulnerable > "$OUTDIR/dsm-vulnerable.txt"
 audit vulnerable --json > "$OUTDIR/dsm-vulnerable.json"
 
-base indicators 7.3.2 86009 4
+base indicators 7.3.2 86009 6
 mkdir -p "$D/volume1/Documents"; : > "$D/volume1/Documents/budget.xlsx.c3rb3r"
 audit indicators > "$OUTDIR/dsm-indicators.txt"
 

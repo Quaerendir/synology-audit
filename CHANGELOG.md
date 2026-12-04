@@ -2,6 +2,22 @@
 
 All notable changes to `synology-audit` are documented here.
 
+## [1.3.0] — 2026-12-04
+
+- **New: SA-26:21 / CVE-2026-120382** (CVSS 9.8, unauthenticated file read/write through the
+  DSM OAuth API). New finding `VERSION-SA2621`: DSM build against the fixed build per
+  branch (7.4.1-90080-2, 7.3.2-86009-6, 7.2.2-72806-11, 7.2.1-69057-14, 7.1.1-42962-10).
+  The message names the Synology mitigation (deactivate the OAuth Service package).
+- **Fixes a false OK.** The SA-26:21 builds are newer than the SA-26:13 builds in every
+  branch (and carry the DSM fixes of SA-26:18, SA-26:19 and SA-26:20), so a DSM on e.g.
+  7.2.2-72806-9 or 7.4.1-90080-1 passed 1.2.1 as OK and is now VULNERABLE.
+- SRM and BeeStation OS messages mention SA-26:20 and SA-26:21 (SRM not affected;
+  BeeStation OS needs 1.5.6-68000, not compared). Advisory snapshot 2026-12-04.
+- Not covered yet (listed in the README): SA-26:17, SA-26:22 (new PHP fixes) and SA-26:23.
+- 446 regression checks (new: both sides of every SA-26:21 boundary, per-branch messages,
+  branches with no SA-26:21 fix, JSON id). Mutation-tested: 11 mutants, 11 killed. The
+  test fixtures' default "good" DSM moved from 7.4.1-90080-1 to 7.4.1-90080-2.
+
 ## [1.2.1] — 2026-11-19
 
 - Runs on a stripped busybox with no `tr`, `id` or `wc` (ESXi, some routers). The 20

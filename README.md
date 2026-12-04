@@ -4,13 +4,13 @@
 ![Platform](https://img.shields.io/badge/Synology-DSM%207%20%7C%20DSM%206.2%20%7C%20SRM-blue?style=flat-square)
 ![Mode](https://img.shields.io/badge/mode-read--only-success?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
-![Version](https://img.shields.io/badge/version-1.2.1-informational?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.3.0-informational?style=flat-square)
 [![CI](https://github.com/Quaerendir/synology-audit/actions/workflows/shellcheck.yml/badge.svg)](https://github.com/Quaerendir/synology-audit/actions/workflows/shellcheck.yml)
 
 Read-only security audit for **Synology DSM and SRM** devices. One POSIX `sh` script that runs on the NAS or router itself (or over SSH), checks the installed system against the current Synology advisories, and looks for signs of compromise and risky exposure. It changes nothing and contacts no one.
 
 ```
-synology-audit 1.1.0  (advisory data: 2026-11-01)
+synology-audit 1.3.0  (advisory data: 2026-12-04)
 Device : DS1522+
 System : DSM 7.2.2-72806-4
 Verdict: VULNERABLE
@@ -30,12 +30,13 @@ Checking this by hand across a NAS and a router means reading four advisories, a
 
 ## Advisories covered
 
-Data snapshot **2026-11-01**, taken from the Synology advisory pages. Refresh the tables in `check_version` and `php_fixed` when Synology publishes new advisories.
+Data snapshot **2026-12-04**, taken from the Synology advisory pages. Refresh the tables in `check_version` and `php_fixed` when Synology publishes new advisories.
 
 | Advisory | What | Check |
 |---|---|---|
 | **SA-26:13** (2026-09-18, Critical) | CVE-2026-13639 and CVE-2026-13684 (CVSS 9.8, unauthenticated file read/write), plus six lower-rated flaws | DSM build against the fixed build per branch: **7.4-90075**, **7.3.2-86009-4**, **7.2.2-72806-9**, **7.2.1-69057-12** |
 | **SA-24:20** (2024-11-05, Critical) | CVE-2024-10441 (CVSS 9.8, unauthenticated RCE) and two more; the flaw Synology links to the ransomware campaign | Fixed builds 7.2.2-72806-1, 7.2.1-69057-6, 7.2-64570-4, 7.1.1-42962-7, 6.2.4-25556-8. Only reported on end-of-life branches, where SA-26:13 has no fix |
+| **SA-26:21** (2026-11-19, Critical) | CVE-2026-120382 (CVSS 9.8, unauthenticated file read/write through the DSM OAuth API). Mitigation until patched: deactivate the OAuth Service package | DSM build against the fixed build per branch: **7.4.1-90080-2**, **7.3.2-86009-6**, **7.2.2-72806-11**, **7.2.1-69057-14**, **7.1.1-42962-10**. These builds are newer than SA-26:13's, so a DSM that passed SA-26:13 can still fail here. They also contain the DSM fixes of SA-26:18, SA-26:19 (CVE-2026-76954, CVSS 9.8) and SA-26:20 (NGINX2Root, CVE-2026-123007). SRM 1.3 and 1.2 are listed as not affected |
 | **SA-26:14** (2026-10-22, Critical) | PHP2Shell, CVE-2026-109618/109619 | PHP 7.3 (no fix), 7.4, 8.0, 8.1, 8.2, 8.3, 8.4, Calendar, Mail Station against the per-DSM fixed versions |
 | SA-26:15 | Node2Shell (Brotli) | **Not checked on purpose**: it affects Synology Chat Client, a desktop app, and Chat Server is not affected |
 | SRM | no SRM advisory known on the snapshot date | Version is reported; the firewall and UPnP checks still run |
@@ -87,7 +88,7 @@ Add options after the script name (`sudo sh /tmp/synology-audit.sh --json`). If 
 
 | Area | Finding IDs | What |
 |---|---|---|
-| Version | `VERSION`, `VERSION-SA2420` | Build against the fixed builds above. A branch with no listed fix (7.2.0, 7.1, 7.0, 6.2) is reported **VULNERABLE**: SA-26:13 says the flaws affect builds before the fixed ones and no fixed build exists there |
+| Version | `VERSION`, `VERSION-SA2621`, `VERSION-SA2420` | Build against the fixed builds above. A branch with no listed fix (7.2.0, 7.1, 7.0, 6.2) is reported **VULNERABLE**: SA-26:13 says the flaws affect builds before the fixed ones and no fixed build exists there |
 | PHP2Shell | `PHP2SHELL` | PHP runtime, Calendar and Mail Station against SA-26:14. A vulnerable PHP runtime is `CRIT` only when a PHP-based package is installed (Web Station, WordPress, phpMyAdmin, MediaWiki, Joomla, KodExplorer, vtigerCRM, IDrive, Calendar, Mail Station), otherwise `WARN` |
 | SSH | `SSH`, `SSH-ROOT`, `SSH-KEYS` | Whether sshd runs and on which port (`ssh_port` in `synoinfo.conf`), root login, password login, every `authorized_keys` with its fingerprints |
 | SMB / NFS / FTP / Telnet | `SMB1`, `NFS`, `FTP`, `TELNET`, `LISTENING` | SMB1 allowed, NFS/rpcbind, plain-text services, every non-loopback listening port |
@@ -107,16 +108,17 @@ Add options after the script name (`sudo sh /tmp/synology-audit.sh --json`). If 
 ## Tests
 
 ```sh
-bash tests/run_tests.sh      # 416 checks, each against a fake DSM/SRM tree
+bash tests/run_tests.sh      # 446 checks, each against a fake DSM/SRM tree
 bash tests/make_examples.sh  # regenerate examples/ from the fixtures
 ```
 
-Each case builds a fixture root, runs the script as a child process under `sh` (dash in CI), and mocks `ps`, `netstat` and `iptables` so nothing on the real system is read. Test hooks (`SYNOLOGY_AUDIT_TEST_ROOT`, `SYNOLOGY_AUDIT_TEST_PATH`) are ignored when the script runs as root; a test proves it in a user namespace. The threshold table is tested at every boundary (`-3`/`-4`, `90074`/`90075`, equal and strictly newer). Mutation-tested: each fix was broken on a copy and a test failed.
+Each case builds a fixture root, runs the script as a child process under `sh` (dash in CI), and mocks `ps`, `netstat` and `iptables` so nothing on the real system is read. Test hooks (`SYNOLOGY_AUDIT_TEST_ROOT`, `SYNOLOGY_AUDIT_TEST_PATH`) are ignored when the script runs as root; a test proves it in a user namespace. The threshold table is tested at every boundary (`-5`/`-6`, `90074`/`90075`, equal and strictly newer, for both SA-26:13 and SA-26:21). Mutation-tested: each fix was broken on a copy and a test failed.
 
 CI runs `dash -n`, the tests and ShellCheck on every push.
 
 ## Limits
 
+- **Not checked yet:** the package advisories SA-26:17 (Plex Media Server), SA-26:22 (newer PHP fixes: 8.2.36-0172, 8.3.37-0052, 8.4.28-0052) and SA-26:23 (Secure SignIn Service 1.1.7-0455). The PHP table still holds the SA-26:14 versions, so a PHP package that passes it can be below the SA-26:22 fix. Older package data in the tables is from 2026-11-01. BeeStation OS 1.5.6-68000 (SA-26:20/21) is mentioned, not compared.
 - Targets DSM 6.2 to 7.4 and SRM 1.3. Run end to end on a real DS1522+ (DSM 7.4.1). The SRM checks were written from the files of an RT6600ax (SRM 1.3.2: `VERSION`, firewall profile, NAT table, process list) and run against fixtures built from them, but the script has not run on a live router yet. DSM 6.2 to 7.3 are covered by the fixtures only.
 - BusyBox 1.16 (SRM) is the lowest common denominator: no `sed -E`, no `cat -v`; the script avoids them.
 - The sweep reads a lot of directory entries on big volumes. `--no-ioc` skips it.

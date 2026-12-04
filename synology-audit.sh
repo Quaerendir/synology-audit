@@ -8,8 +8,8 @@
 #
 # Exit codes: 0 OK, 1 REVIEW, 2 VULNERABLE, 3 INDICATORS, 4 UNKNOWN.
 
-VERSION="1.2.1"
-ADVISORY_SNAPSHOT="2026-11-01"
+VERSION="1.3.0"
+ADVISORY_SNAPSHOT="2026-12-04"
 
 # Pin PATH (same value DSM uses for cron) so a poisoned PATH cannot swap the
 # tools this script runs.
@@ -249,11 +249,29 @@ check_version() {
             add CRIT VERSION-SA2420 "$SYSTEM_STR is also below the SA-24:20 fixed build $SFIXED (CVE-2024-10441, unauthenticated RCE). Synology says the C3RB3R ransomware campaign exploits a flaw patched in December 2024"
           fi
         fi
+      fi
+      # SA-26:21 (2026-11-19): CVE-2026-120382, OAuth API argument injection.
+      # Its fixed builds are newer than SA-26:13's in every branch, and they
+      # also contain the DSM fixes of SA-26:18, SA-26:19 and SA-26:20.
+      N21=""; F21=0
+      case "$PV" in
+        7.4*) N21=90080; F21=2; FIXED21="7.4.1-90080-2"; ALSO21="SA-26:18 to SA-26:20" ;;
+        7.3*) N21=86009; F21=6; FIXED21="7.3.2-86009-6"; ALSO21="SA-26:18 to SA-26:20" ;;
+        7.2.2*) N21=72806; F21=11; FIXED21="7.2.2-72806-11"; ALSO21="SA-26:18 to SA-26:20" ;;
+        7.2.1*) N21=69057; F21=14; FIXED21="7.2.1-69057-14"; ALSO21="SA-26:18 to SA-26:20" ;;
+        7.1*) N21=42962; F21=10; FIXED21="7.1.1-42962-10"; ALSO21="SA-26:20" ;;
+      esac
+      if [ -n "$N21" ]; then
+        if build_ge "$BUILD" "$FIX" "$N21" "$F21"; then
+          add OK VERSION-SA2621 "$SYSTEM_STR is at or above the SA-26:21 fixed build $FIXED21 (CVE-2026-120382)"
+        else
+          add CRIT VERSION-SA2621 "$SYSTEM_STR is below the SA-26:21 fixed build $FIXED21: CVE-2026-120382 (CVSS 9.8, unauthenticated file read/write in the DSM OAuth API); update DSM now, or deactivate the OAuth Service package until you can. That build also carries the DSM fixes of $ALSO21"
+        fi
       fi ;;
     SRM)
-      add INFO VERSION "$SYSTEM_STR: no SRM advisory is known to this script (snapshot $ADVISORY_SNAPSHOT). Check https://www.synology.com/security and keep SRM and its packages on automatic update" ;;
+      add INFO VERSION "$SYSTEM_STR: no SRM advisory is known to this script (snapshot $ADVISORY_SNAPSHOT); Synology lists SRM 1.3 and 1.2 as not affected by SA-26:20 and SA-26:21. Check https://www.synology.com/security and keep SRM and its packages on automatic update" ;;
     BSM)
-      add INFO VERSION "$SYSTEM_STR: BeeStation OS is only partly covered (SA-24:20 fixed in 1.1-65374). Check https://www.synology.com/security" ;;
+      add INFO VERSION "$SYSTEM_STR: BeeStation OS is only partly covered (SA-24:20 fixed in 1.1-65374). SA-26:20 and SA-26:21 need BeeStation OS 1.5.6-68000 or above; this script does not compare it. Check https://www.synology.com/security" ;;
   esac
 }
 

@@ -62,7 +62,7 @@ add_pkg() { # add_pkg ID VERSION
 # A DSM that passes everything: the base for most cases.
 good_dsm() { # good_dsm NAME [PRODUCTVERSION BUILD FIX]
   new_root "$1"
-  set_system "${2:-7.4.1}" "${3:-90080}" "${4:-1}" DSM
+  set_system "${2:-7.4.1}" "${3:-90080}" "${4:-2}" DSM
   mkdir -p "$D/usr/syno/etc/synoschedule.d/root" "$D/usr/syno/etc/firewall.d" "$D/etc/samba"
   printf 'type=daily\nname=DSM Auto Update\nstate=enabled\napp=SYNO.SDS.TaskScheduler.DSMAutoUpdate\n' \
     > "$D/usr/syno/etc/synoschedule.d/root/1.task"
@@ -84,26 +84,71 @@ expect_not() { if printf '%s\n' "$OUT" | grep -Eq -- "$1"; then fail "output has
 good_dsm clean_74; run
 expect_rc 0; expect_has 'Verdict: OK'; expect_has 'OK \] VERSION'
 
-# product build fix -> wanted exit code (SA-26:13 fixed builds, boundaries)
+# product build fix -> wanted exit code. A build passes only at or above BOTH the
+# SA-26:13 fixed build and the SA-26:21 one (CVE-2026-120382); the SA-26:21
+# builds are the newer ones, so they decide. Boundaries on each side.
 while read -r pv bn fx want; do
   good_dsm "ver_${pv}_${bn}_${fx}" "$pv" "$bn" "$fx"; run
   expect_rc "$want"
 done <<'TABLE'
 7.4.1 90074 0 2
-7.4.1 90075 0 0
-7.4.1 90080 1 0
+7.4.1 90075 0 2
+7.4.1 90080 1 2
+7.4.1 90080 2 0
+7.4.1 90080 3 0
+7.4.1 90081 0 0
 7.3.2 86009 3 2
-7.3.2 86009 4 0
+7.3.2 86009 4 2
+7.3.2 86009 5 2
+7.3.2 86009 6 0
+7.3.2 86009 7 0
 7.3.1 85000 9 2
 7.2.2 72806 8 2
-7.2.2 72806 9 0
+7.2.2 72806 9 2
+7.2.2 72806 10 2
+7.2.2 72806 11 0
+7.2.2 72806 12 0
 7.2.2 72805 20 2
 7.2.1 69057 11 2
-7.2.1 69057 12 0
+7.2.1 69057 12 2
+7.2.1 69057 13 2
+7.2.1 69057 14 0
+7.2.1 69057 15 0
 7.2 64570 4 2
 7.1.1 42962 7 2
+7.1.1 42962 10 2
 6.2.4 25556 8 2
 TABLE
+
+# SA-26:21 (CVE-2026-120382) messages, per branch
+good_dsm sa2621_74_ok 7.4.1 90080 2; run
+expect_has 'OK \] VERSION-SA2621: .*at or above the SA-26:21 fixed build 7\.4\.1-90080-2'
+expect_not 'CRIT'
+good_dsm sa2621_74_old 7.4.1 90080 1; run
+expect_has '\[CRIT\] VERSION-SA2621: .*below the SA-26:21 fixed build 7\.4\.1-90080-2: CVE-2026-120382'
+expect_has 'deactivate the OAuth Service package'; expect_has 'SA-26:18 to SA-26:20'
+expect_has 'OK \] VERSION: .*SA-26:13 fixed build 7\.4-90075'
+expect_rc 2
+good_dsm sa2621_73_old 7.3.2 86009 5; run
+expect_has 'below the SA-26:21 fixed build 7\.3\.2-86009-6'
+good_dsm sa2621_722_old 7.2.2 72806 10; run
+expect_has 'below the SA-26:21 fixed build 7\.2\.2-72806-11'
+good_dsm sa2621_721_old 7.2.1 69057 13; run
+expect_has 'below the SA-26:21 fixed build 7\.2\.1-69057-14'
+# 7.1.1 has no SA-26:13 fix (still VULNERABLE) but does have an SA-26:21 one
+good_dsm sa2621_71_ok 7.1.1 42962 10; run
+expect_has 'OK \] VERSION-SA2621: .*7\.1\.1-42962-10'; expect_has 'no SA-26:13 fix'
+good_dsm sa2621_71_old 7.1.1 42962 9; run
+expect_has 'below the SA-26:21 fixed build 7\.1\.1-42962-10'; expect_has 'carries the DSM fixes of SA-26:20\.?$'
+# 7.2.0 and 6.2 have no SA-26:21 fix: no SA-26:21 line at all
+good_dsm sa2621_720 7.2 64570 4; run
+expect_not 'VERSION-SA2621'
+good_dsm sa2621_62 6.2.4 25556 8; run
+expect_not 'VERSION-SA2621'
+# JSON carries the new finding id
+good_dsm sa2621_json 7.4.1 90080 1; run --json
+expect_has '"VERSION-SA2621"'
+
 
 good_dsm eol_71_patched_24_20 7.1.1 42962 7; run
 expect_has 'no SA-26:13 fix'; expect_not 'SA-24:20'
@@ -333,7 +378,7 @@ expect_has 'INFO\] NAT: run as root'
 
 # ------------------------------------------------------------ output modes
 good_dsm quiet_mode; run --quiet
-expect_rc 0; expect_has '^OK DSM 7\.4\.1-90080-1 DS1522\+: 0 critical, 0 warnings$'
+expect_rc 0; expect_has '^OK DSM 7\.4\.1-90080-2 DS1522\+: 0 critical, 0 warnings$'
 if [ "$(printf '%s\n' "$OUT" | wc -l)" -eq 1 ]; then pass; else fail "--quiet must print one line"; fi
 good_dsm quiet_vuln 7.4.1 90070 0; run --quiet
 expect_rc 2; expect_has '^VULNERABLE '

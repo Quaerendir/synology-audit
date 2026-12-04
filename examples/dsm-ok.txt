@@ -1,12 +1,24 @@
-synology-audit 1.1.0  (advisory data: 2026-11-01)
+
+  +-----------------------------------------------------------+
+  |  synology-audit   DSM / SRM security audit (read-only)  |
+  +-----------------------------------------------------------+
+
+   Synology advisories | exposure checks | web-shell and ransomware sweep
+   audit script 1.3.0  by Quaerendir
+
+     [ NAS / router ] <-- ports, UPnP, admin, packages --> [ advisories ]
+     changes nothing, contacts no one
+
+synology-audit 1.3.0  (advisory data: 2026-12-04)
 Device : DS1522+
-System : DSM 7.4.1-90080-1
+System : DSM 7.4.1-90080-2
 Verdict: OK
 
 [INFO] PACKAGES: 2 packages installed: FileStation, HyperBackup
 [INFO] ACCOUNTS: administrators group: alice
 [INFO] ACCOUNTS: run as root to check whether the admin and guest accounts are disabled
-[ OK ] VERSION: DSM 7.4.1-90080-1 is at or above the SA-26:13 fixed build 7.4-90075 (CVE-2026-13639, CVE-2026-13684)
+[ OK ] VERSION: DSM 7.4.1-90080-2 is at or above the SA-26:13 fixed build 7.4-90075 (CVE-2026-13639, CVE-2026-13684)
+[ OK ] VERSION-SA2621: DSM 7.4.1-90080-2 is at or above the SA-26:21 fixed build 7.4.1-90080-2 (CVE-2026-120382)
 [ OK ] PHP2SHELL: no PHP runtime, Calendar or Mail Station package installed: SA-26:14 (PHP2Shell) does not apply
 [ OK ] SSH: SSH is not running
 [ OK ] SMB1: SMB minimum protocol is SMB2
@@ -17,4 +29,4 @@ Verdict: OK
 [ OK ] IOC-RANSOM: no ransomware-style file or ransom-note name on the volumes (searched 4 levels deep)
 [ OK ] IOC-WEB: no web root found (no Web Station content)
 
-0 critical, 0 warning(s), 3 info, 10 ok
+0 critical, 0 warning(s), 3 info, 11 ok
