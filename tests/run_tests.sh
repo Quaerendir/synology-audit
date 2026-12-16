@@ -780,6 +780,19 @@ for need in sed awk grep cat head cut sort basename dirname find; do
   done
 done
 
+# ------------------------------------- unquoted | in ${var#pattern} (Solaris ksh93)
+# The ksh93 of Solaris 11.4 reads an unquoted | inside ${var#pattern} / ${var##pattern} /
+# ${var%pattern} / ${var%%pattern} as an alternation and strips nothing, so the finding
+# lines were not split there. A | in such a pattern must be escaped (\|). The first check
+# is the control: the regex must flag a bad pattern.
+CASE="pipe_in_pattern"
+PIPE_RE='\$\{[A-Za-z_0-9]+(#|##|%|%%)[^}"]*[^\\]\|'
+PIPE_BAD='${line#*|}'
+OUT=""
+if printf '%s\n' "$PIPE_BAD" | grep -qE "$PIPE_RE"; then pass; else fail 'control: the unquoted-pipe check must flag ${line#*|}'; fi
+OUT=$(grep -nE "$PIPE_RE" "$SCRIPT")
+if [ -z "$OUT" ]; then pass; else fail "an unquoted | in a parameter expansion pattern (ksh93 on Solaris treats it as alternation)"; fi
+
 echo
 echo "passed: $PASS   failed: $FAIL"
 [ "$FAIL" -eq 0 ]

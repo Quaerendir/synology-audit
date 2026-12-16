@@ -8,7 +8,7 @@
 #
 # Exit codes: 0 OK, 1 REVIEW, 2 VULNERABLE, 3 INDICATORS, 4 UNKNOWN.
 
-VERSION="1.3.2"
+VERSION="1.3.3"
 ADVISORY_SNAPSHOT="2026-12-04"
 
 # Pin PATH (same value DSM uses for cron) so a poisoned PATH cannot swap the
@@ -842,7 +842,7 @@ if [ "$JSON" -eq 1 ]; then
     "$VERDICT" "$EXITC" "$n_crit" "$n_warn" "$n_info" "$n_ok"
   first=1
   while IFS= read -r line; do
-    sev=${line%%|*}; rest=${line#*|}; fid=${rest%%|*}; msg=${rest#*|}
+    sev=${line%%\|*}; rest=${line#*\|}; fid=${rest%%\|*}; msg=${rest#*\|}
     [ "$first" -eq 1 ] || printf ','
     first=0
     printf '{"severity":"%s","id":"%s","message":"%s"}' "$sev" "$fid" "$(json_esc "$msg")"
@@ -888,9 +888,9 @@ for sev in CRIT WARN INFO OK; do
     OK) label=" OK " ;;
   esac
   while IFS= read -r line; do
-    s=${line%%|*}
+    s=${line%%\|*}
     [ "$s" = "$sev" ] || continue
-    rest=${line#*|}; fid=${rest%%|*}; msg=${rest#*|}
+    rest=${line#*\|}; fid=${rest%%\|*}; msg=${rest#*\|}
     printf '[%s] %s: %s\n' "$label" "$fid" "$msg"
   done < "$FIND"
 done

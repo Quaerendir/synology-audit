@@ -2,6 +2,14 @@
 
 All notable changes to `synology-audit` are documented here.
 
+## [1.3.3] - 2026-12-16
+
+- **Solaris (ksh93).** An unquoted `|` in `${var#*|}` / `${var%%|*}` is an alternation there
+  and strips nothing; the 8 expansions are now escaped (`*\|`). No change on other shells.
+  Verified on Oracle Solaris 11.4.
+- 509 regression checks (new: a control that the unquoted-pipe check flags `${line#*|}`, and
+  that the script has no such expansion).
+
 ## [1.3.2] — 2026-12-04
 
 - **OAuth Service state (`OAUTH-SA2621`).** On a DSM below the SA-26:21 fixed build the
